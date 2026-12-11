@@ -296,6 +296,19 @@ for (const pathname of pages) {
   page = page
     .replace(/<meta name="description"[^>]*>/, '')
     .replace('</head>', () => metadata.tags + '</head>');
+  if (pathname === '/') {
+    const schema = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Фурри Стенка',
+      alternateName: 'FurryWall',
+      url: canonicalUrl('/'),
+    });
+    const hash = createHash('sha256').update(schema).digest('base64');
+    page = page
+      .replace("script-src 'self'", "script-src 'self' 'sha256-" + hash + "'")
+      .replace('</head>', '<meta property="og:site_name" content="Фурри Стенка"><script type="application/ld+json">' + schema + '</script></head>');
+  }
   if (metadata.media.json) {
     const hash = createHash('sha256').update(metadata.media.json).digest('base64');
     page = page.replace("script-src 'self'", "script-src 'self' 'sha256-" + hash + "'");

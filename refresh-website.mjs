@@ -322,7 +322,10 @@ for (const pathname of pages) {
     page = page.replace('</head>', '<script>' + activateMedia + '</script></head>');
   }
   // Public content must be outside the loading UI's noindex / data-nosnippet boundary.
-  page = page.replace('</body>', () => metadata.content + '</body>');
+  const contentEnd = page.includes('<script data-website-launcher>')
+    ? '<script data-website-launcher>'
+    : '</body>';
+  page = page.replace(contentEnd, () => metadata.content + contentEnd);
   await writeFile(path.join(directory, 'index.html'), page, 'utf8');
 }
 await writeFile(
